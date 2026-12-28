@@ -567,52 +567,77 @@
 
   function cancelStorm() {
     clearStormTimers();
-    if (stormEl) stormEl.classList.remove('is-on', 'is-out');
+    if (stormEl) stormEl.classList.remove('is-on', 'is-out', 'is-bursting');
     if (stormFlowersEl) stormFlowersEl.innerHTML = '';
+  }
+
+  // Generador pseudoaleatorio con semilla (siempre el mismo ramo)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
   function playStorm() {
     if (!stormEl || !stormFlowersEl || reduceMotion.matches) return;
     clearStormTimers();
+    stormEl.classList.remove('is-on', 'is-out', 'is-bursting');
 
-    const rings = [
-      { count: 1, radius: 0, size: 30, start: 0, delay: 0 },
-      { count: 6, radius: 17, size: 19, start: -90, delay: 90 },
-      { count: 10, radius: 32, size: 14, start: -72, delay: 170 },
-      { count: 14, radius: 47, size: 11, start: -64, delay: 250 },
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const vmax = Math.max(W, H);
+    const vmin = Math.min(W, H);
+    const rnd = mulberry32(20261228);
+
+    // Más flores suaves (margarita, tulipán, girasol, amapola, rosa, cupido) y algunas a cuadros
+    const pool = [0, 0, 1, 1, 2, 3, 4, 4, 5, 5, 6];
+    const layers = [
+      { n: 9, r0: 0.0, r1: 0.08, s0: 21, s1: 29, d0: 350, d1: 480 },
+      { n: 13, r0: 0.07, r1: 0.2, s0: 16, s1: 24, d0: 460, d1: 720 },
+      { n: 18, r0: 0.18, r1: 0.36, s0: 15, s1: 22, d0: 640, d1: 960 },
+      { n: 23, r0: 0.34, r1: 0.58, s0: 15, s1: 22, d0: 860, d1: 1200 },
+      { n: 16, r0: 0.52, r1: 0.78, s0: 16, s1: 24, d0: 1080, d1: 1380 },
     ];
 
     const items = [];
-    let k = 0;
-    rings.forEach((ring) => {
-      for (let i = 0; i < ring.count; i++) {
-        const f = FLOWERS[k % FLOWERS.length];
-        const ang = ring.start + (360 / ring.count) * i;
-        const rad = (ang * Math.PI) / 180;
-        const x = ring.radius === 0 ? 0 : Math.cos(rad) * ring.radius;
-        const y = ring.radius === 0 ? 0 : Math.sin(rad) * ring.radius;
-        const rot = ((k * 47) % 140) - 70;
-        const delay = ring.delay + (i % 3) * 24;
+    let idx = 0;
+    for (const layer of layers) {
+      for (let i = 0; i < layer.n; i++) {
+        const ang = ((idx * 137.508 + layer.r0 * 360 + rnd() * 26) * Math.PI) / 180;
+        const fr = Math.sqrt(rnd());
+        const rr = layer.r0 + (layer.r1 - layer.r0) * fr;
+        const x = Math.cos(ang) * rr * vmax;
+        const y = Math.sin(ang) * rr * vmax;
+        const size = ((layer.s0 + (layer.s1 - layer.s0) * rnd()) / 100) * vmin;
+        const rot = -45 + rnd() * 90;
+        const delay = Math.round(layer.d0 + (layer.d1 - layer.d0) * fr + rnd() * 60);
+        const f = FLOWERS[pool[Math.floor(rnd() * pool.length)]];
         items.push(
-          `<div class="storm__flower" style="--x:${x.toFixed(2)}vmax;--y:${y.toFixed(2)}vmax;--s:${ring.size}vmin;--r:${rot}deg;--wd:${delay}ms">${flowerSVG(f, 'blossom')}</div>`
+          `<div class="storm__flower" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--s:${size.toFixed(1)}px;--r:${rot.toFixed(0)}deg;--wd:${delay}ms">${flowerSVG(f, 'blossom')}</div>`
         );
-        k++;
+        idx++;
       }
-    });
+    }
 
     stormFlowersEl.innerHTML = items.join('');
-    stormEl.classList.remove('is-out');
     void stormEl.offsetWidth;
     stormEl.classList.add('is-on');
 
-    stormTimers.push(window.setTimeout(() => fx.burstPetals(window.innerWidth / 2, window.innerHeight / 2, 52), 430));
-    stormTimers.push(window.setTimeout(() => stormEl.classList.add('is-out'), 1780));
+    // Se abre la caja y brotan las flores
+    stormTimers.push(window.setTimeout(() => stormEl.classList.add('is-bursting'), 380));
+    // Pétalos al final, mientras el ramo se desvanece hacia el jardín
+    stormTimers.push(window.setTimeout(() => fx.burstPetals(W / 2, H * 0.5, 46), 2450));
+    stormTimers.push(window.setTimeout(() => stormEl.classList.add('is-out'), 2550));
     stormTimers.push(
       window.setTimeout(() => {
-        stormEl.classList.remove('is-on', 'is-out');
+        stormEl.classList.remove('is-on', 'is-out', 'is-bursting');
         stormFlowersEl.innerHTML = '';
         stormTimers = [];
-      }, 2420)
+      }, 3250)
     );
   }
 
