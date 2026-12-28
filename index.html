@@ -27,10 +27,11 @@
   <canvas class="fx" id="fx" aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <a class="plate" href="#inicio" aria-label="Charling, número 01, volver al inicio">
+    <a class="plate" href="#inicio" aria-label="Charling, número 01, ir al inicio">
       <span class="plate__n">Nº 01</span> Charling
     </a>
     <nav class="nav" aria-label="Secciones">
+      <a href="#inicio">Inicio</a>
       <a href="#flores">Flores</a>
       <a href="#carta">Carta</a>
       <a href="#fotos">Fotos</a>
@@ -38,10 +39,10 @@
     </nav>
   </header>
 
-  <main>
+  <main class="deck" id="deck">
 
-    <!-- HERO -->
-    <section class="hero" id="inicio">
+    <!-- ============ 1 · INICIO ============ -->
+    <section class="slide slide--hero is-active" id="inicio" data-slide aria-label="Inicio">
       <span class="hero__big" aria-hidden="true">01</span>
 
       <div class="hero__inner">
@@ -84,8 +85,8 @@
         </div>
       </div>
 
-      <a class="hero__scroll" href="#flores" aria-label="Bajar al jardín">
-        baja al jardín
+      <a class="hero__scroll" href="#flores" aria-label="Entrar al jardín">
+        entra al jardín
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
 
@@ -106,38 +107,29 @@
       </svg>
     </section>
 
-    <!-- CINTA -->
-    <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee">
-        <div class="marquee__track">
-          <div class="marquee__group">
-            <span>Full send</span><i></i><span>Flores en la pista</span><i></i><span>Mi copiloto favorita</span><i></i><span>Cupid de fondo</span><i></i><span>Siempre en el mismo box</span><i></i>
-          </div>
-          <div class="marquee__group">
-            <span>Full send</span><i></i><span>Flores en la pista</span><i></i><span>Mi copiloto favorita</span><i></i><span>Cupid de fondo</span><i></i><span>Siempre en el mismo box</span><i></i>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- JARDÍN: idea 6 -->
-    <section class="garden" id="flores">
-      <div class="wrap">
-        <header class="garden__head" data-reveal>
+    <!-- ============ 2 · JARDÍN ============ -->
+    <section class="slide slide--garden" id="flores" data-slide aria-label="Flores en la pista">
+      <div class="garden__wrap">
+        <header class="garden__head">
           <h2 class="h2">Flores en la <em>pista</em></h2>
           <p class="hand">toca cada flor: crecieron en el barro, igual que nuestra amistad.</p>
         </header>
 
-        <div class="garden__bar" data-reveal>
+        <div class="garden__bar">
           <span class="garden__count" id="garden-count" aria-live="polite">0 de 7 flores descubiertas</span>
           <button class="linkbtn" id="bloom-all" type="button">Florecer todas</button>
         </div>
 
-        <div class="garden__stage" data-reveal>
+        <div class="garden__stage">
           <article class="note" id="note">
             <div class="note__body" id="note-body" aria-live="polite">
-              <p class="note__tag" id="note-tag">Nota de boxes</p>
-              <h3 class="note__title" id="note-title">Elige una flor</h3>
+              <div class="note__top">
+                <div class="note__texts">
+                  <p class="note__tag" id="note-tag">Nota de boxes</p>
+                  <h3 class="note__title" id="note-title">Elige una flor</h3>
+                </div>
+                <span class="note__mini" id="note-mini" aria-hidden="true"></span>
+              </div>
               <p class="note__text" id="note-text">Cada una guarda algo que quiero decirte. Tócalas sin miedo: ninguna se marchita.</p>
             </div>
           </article>
@@ -157,15 +149,13 @@
             <path d="M-30 136 C 240 86, 520 158, 820 120 S 1280 92, 1470 128" fill="none" stroke="#2A1810" stroke-width="16" stroke-dasharray="26 14" opacity=".35"/>
           </svg>
         </div>
-
-        <p class="garden__done hand" id="garden-done" hidden>¡Las siete flores florecieron! Misión cumplida, copiloto.</p>
       </div>
     </section>
 
-    <!-- CARTA -->
-    <section class="letter" id="carta">
-      <div class="wrap letter__grid">
-        <div class="letter__intro" data-reveal>
+    <!-- ============ 3 · CARTA ============ -->
+    <section class="slide slide--letter" id="carta" data-slide aria-label="Carta desde boxes">
+      <div class="letter__grid">
+        <div class="letter__intro">
           <h2 class="h2 h2--ink">Carta desde <em>boxes</em></h2>
           <p class="hand hand--ink">sin filtro, sin frenos y con todo el cariño.</p>
           <svg class="letter__doodle" viewBox="0 0 220 80" aria-hidden="true" focusable="false">
@@ -174,7 +164,7 @@
           </svg>
         </div>
 
-        <div class="sheet" data-reveal style="--rd:120ms">
+        <div class="sheet">
           <p>Charling:</p>
           <p>Si nuestra amistad fuera una carrera, tú serías mi mejor copiloto: la que me grita «más gas» cuando dudo y la que me pasa la llave cuando me quedo sin fuerzas.</p>
           <p>Gracias por las risas que no caben en ningún chat, por escucharme en las curvas difíciles y por quedarte siempre en mi box. No sé cuántas vueltas nos queden por dar, pero mientras sea contigo hasta el barro vale la pena.</p>
@@ -183,20 +173,18 @@
       </div>
     </section>
 
-    <!-- GALERÍA -->
-    <section class="gallery" id="fotos">
-      <div class="wrap">
-        <header class="gallery__head" data-reveal>
-          <h2 class="h2">Momentos <em>off-road</em></h2>
-          <p class="hand">muy pronto: nuestras mejores vueltas, congeladas aquí.</p>
-        </header>
-        <div class="polaroids" id="polaroids"></div>
-      </div>
+    <!-- ============ 4 · FOTOS ============ -->
+    <section class="slide slide--gallery" id="fotos" data-slide aria-label="Momentos off-road">
+      <header class="gallery__head">
+        <h2 class="h2">Momentos <em>off-road</em></h2>
+        <p class="hand">muy pronto: nuestras mejores vueltas, congeladas aquí.</p>
+      </header>
+      <div class="polaroids" id="polaroids"></div>
     </section>
 
-    <!-- PODIO -->
-    <section class="podium" id="podio">
-      <div class="wrap podium__inner" data-reveal>
+    <!-- ============ 5 · PODIO ============ -->
+    <section class="slide slide--podium" id="podio" data-slide aria-label="Podio">
+      <div class="podium__inner">
         <p class="podium__plate">Podio · 1.er puesto</p>
         <p class="podium__num" aria-hidden="true">1</p>
         <h2 class="podium__name">CHARLING</h2>
@@ -215,7 +203,28 @@
         <p>Hecho con cariño, gasolina y <em>Cupid (Twin Version)</em> de fondo · Para Charling</p>
       </footer>
     </section>
+
   </main>
+
+  <!-- Navegación entre secciones (sin scroll) -->
+  <nav class="pager" id="pager" aria-label="Cambiar de sección">
+    <button class="pager__btn" id="prev-slide" type="button" aria-label="Sección anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="pager__dots" id="pager-dots"></div>
+    <button class="pager__btn" id="next-slide" type="button" aria-label="Siguiente sección">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <!-- Entrada al jardín: explosión de flores -->
+  <div class="storm" id="storm" aria-hidden="true">
+    <div class="storm__flowers" id="storm-flowers"></div>
+    <p class="storm__text">flores para ti, Charling</p>
+  </div>
+
+  <!-- Aviso flotante -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Reproductor fijo -->
   <aside class="player" id="player" aria-label="Reproductor de música: nuestra canción">
@@ -234,7 +243,7 @@
   <audio id="audio" src="assets/musica/cupid-twin.mp3" preload="metadata"></audio>
 
   <noscript>
-    <p class="noscript">Activa JavaScript para ver las flores florecer y escuchar la canción. La carta y el resto de la página siguen aquí abajo.</p>
+    <p class="noscript">Activa JavaScript para ver las flores florecer, navegar entre secciones y escuchar la canción.</p>
   </noscript>
 
   <script src="script.js" defer></script>

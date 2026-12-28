@@ -1,5 +1,6 @@
 /* ==========================================================================
    Charling — Flores en la pista
+   Secciones independientes (sin scroll) + jardín interactivo + entrada floral.
    Edita CONFIG para cambiar nombre, fecha, canción, fotos y firma.
    ========================================================================== */
 (() => {
@@ -11,14 +12,14 @@
   const CONFIG = {
     name: 'Charling',
 
-    // Pon aquí la fecha en que se hicieron mejores amigos: 'AAAA-MM-DD'
+    // Fecha en que se hicieron mejores amigos: 'AAAA-MM-DD'
     // Ejemplo: '2021-06-15'. Si queda vacío, se muestra "∞ vueltas juntas".
     startDate: '',
 
     // Firma de la carta (aparece al final de la hoja)
     signature: 'tu copiloto de siempre',
 
-    // Nuestra canción: coloca el archivo en assets/musica/cupid-twin.mp3
+    // Nuestra canción (colócala en assets/musica/cupid-twin.mp3)
     song: {
       title: 'Cupid',
       detail: 'Twin Version',
@@ -65,11 +66,25 @@
     },
   };
 
+  // Aviso flotante
+  const toastEl = $('#toast');
+  let toastTimer = 0;
+  function showToast(msg, ms = 3200) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-on'), ms);
+  }
+
   /* ------------------------------------------------------------------------
      Puerta de largada (intro)
      ------------------------------------------------------------------------ */
   const gate = $('#gate');
-  const startPage = () => document.body.classList.add('is-ready');
+  const startPage = () => {
+    document.body.classList.add('is-ready');
+    window.setTimeout(() => document.dispatchEvent(new CustomEvent('page-ready')), 0);
+  };
 
   if (!gate) {
     startPage();
@@ -106,32 +121,6 @@
       window.addEventListener('keydown', onKey);
     }
   }
-
-  /* ------------------------------------------------------------------------
-     Aparecer al hacer scroll
-     ------------------------------------------------------------------------ */
-  const io =
-    'IntersectionObserver' in window
-      ? new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-in');
-                io.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
-        )
-      : null;
-
-  function watchReveals() {
-    $$('[data-reveal]:not(.is-in)').forEach((el) => {
-      if (io) io.observe(el);
-      else el.classList.add('is-in');
-    });
-  }
-  watchReveals();
 
   /* ------------------------------------------------------------------------
      Contador de días y firma
@@ -316,8 +305,8 @@
       else start();
     });
 
-    function burstPetals(x, y, count = 48) {
-      const colors = ['#FF9DB5', '#FFC2D0', '#FF5C1A', '#F25C78', '#FFD6E0', '#F5EEE4'];
+    function burstPetals(x, y, count = 48, customColors) {
+      const colors = customColors && customColors.length ? customColors : ['#FF9DB5', '#FFC2D0', '#FF5C1A', '#F25C78', '#FFD6E0', '#F5EEE4'];
       for (let i = 0; i < count; i++) {
         const ang = rand(-Math.PI * 0.92, -Math.PI * 0.08);
         const speed = rand(140, 520);
@@ -361,7 +350,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     JARDÍN: flores que crecen en la pista
+     FLORES: datos, SVG y paletas
      ------------------------------------------------------------------------ */
   const FLOWERS = [
     {
@@ -372,6 +361,8 @@
       bend: -22,
       w: 158,
       sway: '5.6s',
+      accent: '#FFB23F',
+      accentDeep: '#8A5200',
       rings: [
         { n: 12, rx: 8, ry: 23, dist: 24, fill: '#F7F1E6' },
         { n: 12, rx: 7, ry: 19, dist: 17, fill: '#EFE3D0', offset: 15 },
@@ -386,6 +377,8 @@
       bend: 18,
       w: 138,
       sway: '6.4s',
+      accent: '#FF9DB5',
+      accentDeep: '#A8375A',
       rings: [
         { n: 6, rx: 15, ry: 28, dist: 24, fill: ['#FF9DB5', '#FF8AA5'], stroke: '#E8607A', sw: 1.5 },
         { n: 3, rx: 12, ry: 22, dist: 13, fill: '#F25C78', offset: 60 },
@@ -400,6 +393,8 @@
       bend: -12,
       w: 172,
       sway: '5.2s',
+      accent: '#FFC53D',
+      accentDeep: '#7E5600',
       rings: [
         { n: 14, rx: 7.5, ry: 26, dist: 28, fill: ['#FFC53D', '#FFB000'] },
         { n: 14, rx: 6.5, ry: 20, dist: 20, fill: '#FFD666', offset: 12.85 },
@@ -414,6 +409,8 @@
       bend: 22,
       w: 146,
       sway: '6s',
+      accent: '#FF8A54',
+      accentDeep: '#9C421C',
       rings: [
         { n: 5, rx: 21, ry: 26, dist: 22, fill: ['#FF5C1A', '#FF6B2C'] },
         { n: 5, rx: 14, ry: 18, dist: 12, fill: '#FF7E3E', offset: 36 },
@@ -428,6 +425,8 @@
       bend: -18,
       w: 150,
       sway: '6.8s',
+      accent: '#E8395A',
+      accentDeep: '#9C1F3D',
       rings: [
         { n: 8, rx: 17, ry: 23, dist: 20, fill: '#C81E45' },
         { n: 8, rx: 13, ry: 17, dist: 13, fill: '#E8395A', offset: 22.5 },
@@ -443,6 +442,8 @@
       bend: 14,
       w: 140,
       sway: '5.8s',
+      accent: '#FFA3B8',
+      accentDeep: '#A8375A',
       rings: [
         { n: 5, rx: 19, ry: 23, dist: 21, fill: '#FFA3B8', stroke: '#F47C99', sw: 1.5 },
         { n: 5, rx: 14, ry: 16, dist: 11, fill: '#FFC2D0', offset: 36 },
@@ -458,6 +459,8 @@
       w: 164,
       sway: '6.2s',
       leaf: 1.05,
+      accent: '#FF5C1A',
+      accentDeep: '#9C421C',
       rings: [
         { n: 8, rx: 10, ry: 26, dist: 26, fill: ['#F5EEE4', '#1B1512'], stroke: '#14110F', sw: 1.5 },
         { n: 8, rx: 8, ry: 15, dist: 15, fill: ['#1B1512', '#F5EEE4'], stroke: '#14110F', sw: 1.2, offset: 22.5 },
@@ -466,25 +469,26 @@
     },
   ];
 
+  function paletteFor(f) {
+    const colors = [];
+    for (const ring of f.rings) {
+      const fills = Array.isArray(ring.fill) ? ring.fill : [ring.fill];
+      for (const col of fills) {
+        if (!colors.includes(col) && col !== '#1B1512') colors.push(col);
+      }
+    }
+    colors.push('#FF9DB5', '#FFB23F');
+    return colors;
+  }
+
   function cubic(p0, p1, p2, p3, t) {
     const u = 1 - t;
     return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
   }
 
-  function flowerSVG(f) {
+  function blossomMarkup(f) {
     const cx = 80;
     const cy = 110;
-    const bend = f.bend || 0;
-
-    // Punto de la curva del tallo en t
-    const stemPoint = (t) => [
-      cubic(cx, cx + bend, cx + bend, cx, t),
-      cubic(314, 254, 170, 112, t),
-    ];
-    const [lx1, ly1] = stemPoint(0.44);
-    const [lx2, ly2] = stemPoint(0.66);
-    const leafScale = f.leaf || 1;
-
     let petals = '';
     let k = 0;
     for (const ring of f.rings) {
@@ -501,18 +505,36 @@
     let detail = '';
     if (c.detail) {
       if (c.dots) {
-        const dots = [0, 72, 144, 216, 288]
+        detail = [0, 72, 144, 216, 288]
           .map((deg) => {
             const rad = (deg * Math.PI) / 180;
             const rr = c.r * 0.55;
             return `<circle class="core-detail" cx="${(cx + Math.cos(rad) * rr).toFixed(1)}" cy="${(cy + Math.sin(rad) * rr).toFixed(1)}" r="${(c.r * 0.13).toFixed(1)}" fill="${c.detail}"/>`;
           })
           .join('');
-        detail = dots;
       } else {
         detail = `<circle class="core-detail" cx="${cx}" cy="${cy}" r="${(c.r * 0.42).toFixed(1)}" fill="${c.detail}"/>`;
       }
     }
+    const core = `<circle class="core" cx="${cx}" cy="${cy}" r="${c.r}" fill="${c.fill}"/>${detail}`;
+    return { petals, core };
+  }
+
+  function flowerSVG(f, mode = 'full') {
+    const cx = 80;
+    const cy = 110;
+    const { petals, core } = blossomMarkup(f);
+
+    // Solo la flor (sin tallo): para la nota, la tormenta de flores y los adornos
+    if (mode === 'blossom') {
+      return `<svg viewBox="24 54 112 112" aria-hidden="true" focusable="false">${petals}${core}</svg>`;
+    }
+
+    const bend = f.bend || 0;
+    const stemPoint = (t) => [cubic(cx, cx + bend, cx + bend, cx, t), cubic(314, 254, 170, 112, t)];
+    const [lx1, ly1] = stemPoint(0.44);
+    const [lx2, ly2] = stemPoint(0.66);
+    const leafScale = f.leaf || 1;
 
     return `<svg viewBox="0 0 160 320" aria-hidden="true" focusable="false">
       <path d="M ${cx} 314 C ${cx + bend} 254, ${cx + bend} 170, ${cx} 112" fill="none" stroke="#5E7A33" stroke-width="6" stroke-linecap="round"/>
@@ -527,27 +549,261 @@
       </g>
       <ellipse class="bud" cx="${cx}" cy="${cy - 4}" rx="11" ry="21" fill="#5E7A33"/>
       ${petals}
-      <circle class="core" cx="${cx}" cy="${cy}" r="${c.r}" fill="${c.fill}"/>
-      ${detail}
+      ${core}
     </svg>`;
   }
 
+  /* ------------------------------------------------------------------------
+     ENTRADA AL JARDÍN: montón de flores que llenan la pantalla
+     ------------------------------------------------------------------------ */
+  const stormEl = $('#storm');
+  const stormFlowersEl = $('#storm-flowers');
+  let stormTimers = [];
+
+  function clearStormTimers() {
+    stormTimers.forEach((t) => window.clearTimeout(t));
+    stormTimers = [];
+  }
+
+  function cancelStorm() {
+    clearStormTimers();
+    if (stormEl) stormEl.classList.remove('is-on', 'is-out');
+    if (stormFlowersEl) stormFlowersEl.innerHTML = '';
+  }
+
+  function playStorm() {
+    if (!stormEl || !stormFlowersEl || reduceMotion.matches) return;
+    clearStormTimers();
+
+    const rings = [
+      { count: 1, radius: 0, size: 30, start: 0, delay: 0 },
+      { count: 6, radius: 17, size: 19, start: -90, delay: 90 },
+      { count: 10, radius: 32, size: 14, start: -72, delay: 170 },
+      { count: 14, radius: 47, size: 11, start: -64, delay: 250 },
+    ];
+
+    const items = [];
+    let k = 0;
+    rings.forEach((ring) => {
+      for (let i = 0; i < ring.count; i++) {
+        const f = FLOWERS[k % FLOWERS.length];
+        const ang = ring.start + (360 / ring.count) * i;
+        const rad = (ang * Math.PI) / 180;
+        const x = ring.radius === 0 ? 0 : Math.cos(rad) * ring.radius;
+        const y = ring.radius === 0 ? 0 : Math.sin(rad) * ring.radius;
+        const rot = ((k * 47) % 140) - 70;
+        const delay = ring.delay + (i % 3) * 24;
+        items.push(
+          `<div class="storm__flower" style="--x:${x.toFixed(2)}vmax;--y:${y.toFixed(2)}vmax;--s:${ring.size}vmin;--r:${rot}deg;--wd:${delay}ms">${flowerSVG(f, 'blossom')}</div>`
+        );
+        k++;
+      }
+    });
+
+    stormFlowersEl.innerHTML = items.join('');
+    stormEl.classList.remove('is-out');
+    void stormEl.offsetWidth;
+    stormEl.classList.add('is-on');
+
+    stormTimers.push(window.setTimeout(() => fx.burstPetals(window.innerWidth / 2, window.innerHeight / 2, 52), 430));
+    stormTimers.push(window.setTimeout(() => stormEl.classList.add('is-out'), 1780));
+    stormTimers.push(
+      window.setTimeout(() => {
+        stormEl.classList.remove('is-on', 'is-out');
+        stormFlowersEl.innerHTML = '';
+        stormTimers = [];
+      }, 2420)
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     SECCIONES INDEPENDIENTES (sin scroll)
+     ------------------------------------------------------------------------ */
+  const SLIDE_ORDER = ['inicio', 'flores', 'carta', 'fotos', 'podio'];
+  const SLIDE_LABELS = { inicio: 'Inicio', flores: 'Flores en la pista', carta: 'Carta desde boxes', fotos: 'Momentos off-road', podio: 'Podio' };
+  let currentId = 'inicio';
+  const deckEl = $('#deck');
+  const dotsWrap = $('#pager-dots');
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = SLIDE_ORDER.map(
+      (id) => `<button class="pager__dot" type="button" data-goto="${id}" aria-label="Ir a ${SLIDE_LABELS[id]}"></button>`
+    ).join('');
+  }
+
+  function setChrome(id) {
+    $$('.nav a').forEach((a) => {
+      const on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('is-current', on);
+      if (on) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    $$('.pager__dot').forEach((d) => {
+      const on = d.dataset.goto === id;
+      d.classList.toggle('is-current', on);
+      if (on) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+
+  function goTo(id, opts = {}) {
+    const { push = true, storm = true } = opts;
+    if (!SLIDE_ORDER.includes(id) || id === currentId) return;
+
+    const oldIndex = SLIDE_ORDER.indexOf(currentId);
+    const newIndex = SLIDE_ORDER.indexOf(id);
+    let dir = newIndex >= oldIndex ? 1 : -1;
+    if (currentId === 'podio' && id === 'inicio') dir = 1;
+    if (currentId === 'inicio' && id === 'podio') dir = -1;
+    if (deckEl) deckEl.style.setProperty('--dir', String(dir));
+
+    const prev = document.getElementById(currentId);
+    const next = document.getElementById(id);
+    if (prev) {
+      prev.classList.remove('is-active');
+      prev.classList.add('is-leaving');
+      window.setTimeout(() => prev.classList.remove('is-leaving'), 640);
+    }
+    if (next) next.classList.add('is-active');
+    currentId = id;
+    setChrome(id);
+
+    if (push) {
+      try {
+        history.pushState({ slide: id }, '', '#' + id);
+      } catch {
+        /* file:// restrictivo */
+      }
+    }
+
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: id }));
+
+    if (id === 'flores') {
+      if (storm && !reduceMotion.matches) playStorm();
+    } else {
+      cancelStorm();
+    }
+  }
+
+  function stepSlide(delta) {
+    const idx = SLIDE_ORDER.indexOf(currentId);
+    const nextId = SLIDE_ORDER[(idx + delta + SLIDE_ORDER.length) % SLIDE_ORDER.length];
+    goTo(nextId);
+  }
+
+  // Enlaces internos (#inicio, #flores, #carta, #fotos, #podio)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!SLIDE_ORDER.includes(id)) return;
+    e.preventDefault();
+    goTo(id);
+  });
+
+  $('#prev-slide')?.addEventListener('click', () => stepSlide(-1));
+  $('#next-slide')?.addEventListener('click', () => stepSlide(1));
+  dotsWrap?.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('.pager__dot') : null;
+    if (b) goTo(b.dataset.goto);
+  });
+
+  // Teclado: flechas ← → (y Re Pág / Av Pág, Home / End)
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.body.classList.contains('is-locked')) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      stepSlide(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      stepSlide(-1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goTo('inicio');
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goTo('podio');
+    }
+  });
+
+  // Gesto táctil: desliza horizontalmente para cambiar de sección
+  let touchStart = null;
+  if (deckEl) {
+    deckEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) {
+          touchStart = null;
+          return;
+        }
+        const t = e.touches[0];
+        touchStart = { x: t.clientX, y: t.clientY, target: e.target };
+      },
+      { passive: true }
+    );
+    deckEl.addEventListener(
+      'touchend',
+      (e) => {
+        if (!touchStart) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStart.x;
+        const dy = t.clientY - touchStart.y;
+        const start = touchStart;
+        touchStart = null;
+        if (document.body.classList.contains('is-locked')) return;
+        if (start.target && start.target.closest && start.target.closest('input, textarea, select')) return;
+        if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+        stepSlide(dx < 0 ? 1 : -1);
+      },
+      { passive: true }
+    );
+  }
+
+  // Historial del navegador
+  window.addEventListener('popstate', () => {
+    const id = (location.hash || '#inicio').slice(1);
+    if (SLIDE_ORDER.includes(id)) goTo(id, { push: false });
+  });
+
+  // Sección inicial según el hash (#flores, #carta, ...)
+  (function initInitialSlide() {
+    const initial = (location.hash || '').slice(1);
+    if (SLIDE_ORDER.includes(initial) && initial !== 'inicio') {
+      document.getElementById('inicio')?.classList.remove('is-active');
+      document.getElementById(initial)?.classList.add('is-active');
+      currentId = initial;
+    }
+    setChrome(currentId);
+  })();
+
+  // Si abrimos directo en el jardín, la tormenta de flores sale al abrirse la puerta
+  document.addEventListener('page-ready', () => {
+    if (currentId === 'flores') playStorm();
+  });
+
+  /* ------------------------------------------------------------------------
+     JARDÍN interactivo
+     ------------------------------------------------------------------------ */
   (function initGarden() {
     const flowersEl = $('#flowers');
     if (!flowersEl) return;
 
+    const noteEl = $('#note');
     const noteBody = $('#note-body');
     const noteTag = $('#note-tag');
     const noteTitle = $('#note-title');
     const noteText = $('#note-text');
-    const noteEl = $('#note');
+    const noteMini = $('#note-mini');
     const countEl = $('#garden-count');
     const bloomAllBtn = $('#bloom-all');
-    const doneEl = $('#garden-done');
-    const stageEl = $('.garden__stage');
+
     const total = FLOWERS.length;
     const blossomed = new Set();
     let celebrated = false;
+    let selectedBtn = null;
 
     const labelFor = (f, bloomed) =>
       bloomed
@@ -559,14 +815,31 @@
         `<button class="flower" type="button" data-id="${f.id}" aria-pressed="false" aria-label="${esc(labelFor(f, false))}" style="--w:${f.w}px;--sway:${f.sway};--sway-delay:-${(i * 0.7).toFixed(1)}s">${flowerSVG(f)}</button>`
     ).join('');
 
+    function selectFlower(btn, f) {
+      if (selectedBtn && selectedBtn !== btn) selectedBtn.classList.remove('is-selected');
+      selectedBtn = btn;
+      btn.classList.add('is-selected');
+      flowersEl.classList.add('has-selection');
+      if (noteEl) {
+        noteEl.style.setProperty('--accent', f.accent || '#F7B646');
+        noteEl.style.setProperty('--accent-deep', f.accentDeep || '#9C421C');
+      }
+    }
+
     function showNote(f) {
       const idx = FLOWERS.findIndex((x) => x.id === f.id) + 1;
       noteTag.textContent = `Flor ${idx} de ${total} · ${f.name}`;
       noteTitle.textContent = f.title;
       noteText.textContent = f.text;
+
+      if (noteMini) {
+        noteMini.innerHTML = flowerSVG(f, 'blossom');
+        noteMini.classList.remove('is-in');
+      }
       noteBody.classList.remove('is-in');
       void noteBody.offsetWidth;
       noteBody.classList.add('is-in');
+      if (noteMini) noteMini.classList.add('is-in');
     }
 
     function updateCount() {
@@ -580,34 +853,14 @@
     function celebrate() {
       if (celebrated) return;
       celebrated = true;
-      if (doneEl) doneEl.hidden = false;
-      if (stageEl) stageEl.classList.add('is-done');
       if (bloomAllBtn) bloomAllBtn.disabled = true;
+      showToast('¡7 de 7 flores! Misión cumplida, copiloto.', 3600);
 
-      const r = noteEl.getBoundingClientRect();
-      const noteVisible = r.bottom > 90 && r.top < window.innerHeight - 60;
-      const bx = noteVisible ? r.left + r.width / 2 : window.innerWidth / 2;
-      const by = noteVisible ? Math.max(120, r.top + r.height / 2) : window.innerHeight * 0.4;
-      fx.burstPetals(bx, by, 56);
-
+      fx.burstPetals(window.innerWidth / 2, window.innerHeight * 0.42, 60);
       window.setTimeout(() => {
-        const f = flowersEl.getBoundingClientRect();
-        fx.burstPetals(
-          f.left + f.width / 2,
-          Math.max(140, Math.min(window.innerHeight - 120, f.top + f.height * 0.35)),
-          44
-        );
-      }, 240);
-    }
-
-    function ensureNoteVisible() {
-      const r = noteEl.getBoundingClientRect();
-      if (r.top < 76 || r.bottom > window.innerHeight - 90) {
-        noteEl.scrollIntoView({
-          behavior: reduceMotion.matches ? 'auto' : 'smooth',
-          block: 'center',
-        });
-      }
+        const fr = flowersEl.getBoundingClientRect();
+        fx.burstPetals(fr.left + fr.width / 2, fr.top + fr.height * 0.35, 44);
+      }, 260);
     }
 
     function blossom(btn, f, { silent = false } = {}) {
@@ -617,27 +870,30 @@
       btn.setAttribute('aria-label', labelFor(f, true));
       blossomed.add(f.id);
       updateCount();
+
       if (!silent) {
-        showNote(f);
+        const r = btn.getBoundingClientRect();
+        fx.burstPetals(r.left + r.width / 2, r.top + r.height * 0.34, 15, paletteFor(f));
         if (blossomed.size === total) celebrate();
       }
       return true;
     }
 
     flowersEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.flower');
+      const btn = e.target.closest ? e.target.closest('.flower') : null;
       if (!btn) return;
       const f = FLOWERS.find((x) => x.id === btn.dataset.id);
       if (!f) return;
 
-      if (btn.classList.contains('is-blossomed')) {
-        showNote(f);
-        ensureNoteVisible();
-        return;
+      const isNew = !btn.classList.contains('is-blossomed');
+      selectFlower(btn, f);
+      if (isNew) {
+        blossom(btn, f);
+      } else {
+        const r = btn.getBoundingClientRect();
+        fx.burstPetals(r.left + r.width / 2, r.top + r.height * 0.34, 6, paletteFor(f));
       }
-
-      blossom(btn, f);
-      ensureNoteVisible();
+      showNote(f);
     });
 
     if (bloomAllBtn) {
@@ -649,19 +905,20 @@
           window.setTimeout(() => {
             const f = FLOWERS.find((x) => x.id === btn.dataset.id);
             if (!f) return;
+            selectFlower(btn, f);
             blossom(btn, f, { silent: true });
             showNote(f);
+            const r = btn.getBoundingClientRect();
+            fx.burstPetals(r.left + r.width / 2, r.top + r.height * 0.32, 9, paletteFor(f));
             if (i === pending.length - 1) {
               updateCount();
-              ensureNoteVisible();
               if (blossomed.size === total) celebrate();
             }
-          }, i * 140);
+          }, i * 160);
         });
       });
     }
 
-    // Estado inicial
     updateCount();
   })();
 
@@ -681,14 +938,12 @@
         const img = hasSrc
           ? `<img src="${esc(p.src.trim())}" alt="${esc(p.caption || 'Nuestro recuerdo')}" loading="lazy" decoding="async" onerror="this.remove()">`
           : '';
-        return `<figure class="polaroid" data-reveal style="--rd:${i * 70}ms;--rot:${rots[i % rots.length]}deg">
+        return `<figure class="polaroid" style="--rot:${rots[i % rots.length]}deg">
           <div class="polaroid__frame">${img}<div class="ph" aria-hidden="true">${photoIcon}<span>foto próximamente</span></div></div>
           <figcaption class="polaroid__cap">${esc(p.caption || '')}</figcaption>
         </figure>`;
       })
       .join('');
-
-    watchReveals();
   })();
 
   /* ------------------------------------------------------------------------
@@ -716,16 +971,24 @@
       btn.setAttribute('aria-label', playing ? 'Pausar canción' : 'Reproducir canción');
     }
 
+    function updateMini() {
+      const active = document.querySelector('.slide.is-active');
+      const onHero = !active || active.id === 'inicio';
+      const smallScreen = window.innerWidth <= 760;
+      player.classList.toggle('is-mini', smallScreen || !onHero);
+    }
+
     function showMissing() {
       isMissing = true;
       player.classList.add('is-missing');
-      player.classList.remove('is-playing', 'is-mini');
+      player.classList.remove('is-playing');
       btn.setAttribute('aria-pressed', 'false');
       btn.setAttribute('aria-label', 'La canción aún no está disponible: agrega el archivo de música');
       if (artistEl) {
         artistEl.textContent = 'falta poner nuestra canción aquí';
         artistEl.title = `Coloca el archivo en ${song.src}`;
       }
+      showToast('Falta poner nuestra canción aquí', 3000);
     }
 
     function clearMissing() {
@@ -737,17 +1000,7 @@
         artistEl.removeAttribute('title');
       }
       btn.setAttribute('aria-label', 'Reproducir canción');
-      updateMini();
     }
-
-    function updateMini() {
-      const mini = !isMissing && window.scrollY > window.innerHeight * 0.72;
-      player.classList.toggle('is-mini', mini);
-    }
-
-    window.addEventListener('scroll', updateMini, { passive: true });
-    window.addEventListener('resize', updateMini);
-    updateMini();
 
     async function toggleSong() {
       if (!audio.paused) {
@@ -770,12 +1023,7 @@
     }
 
     btn.addEventListener('click', toggleSong);
-
-    $$('[data-play-song]').forEach((el) => {
-      el.addEventListener('click', () => {
-        toggleSong();
-      });
-    });
+    $$('[data-play-song]').forEach((el) => el.addEventListener('click', toggleSong));
 
     audio.addEventListener('playing', () => {
       clearMissing();
@@ -796,6 +1044,10 @@
         audio.currentTime = (Number(range.value) / 100) * d;
       }
     });
+
+    document.addEventListener('slidechange', updateMini);
+    window.addEventListener('resize', updateMini);
+    updateMini();
   })();
 
   /* ------------------------------------------------------------------------
